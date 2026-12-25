@@ -1,6 +1,8 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
+import PostSidebar from '../../components/PostSidebar.astro';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { getPostLinks } from '../../utils/postLinks';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
@@ -12,9 +14,22 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const { outgoing, incoming } = getPostLinks(
+	post,
+	await getCollection('blog'),
+	Astro.site ?? Astro.url,
+);
+const hasSidebar = headings.length + outgoing.length + incoming.length > 0;
 ---
 
-<BlogPost {...post.data}>
-	<Content />
-</BlogPost>
+{hasSidebar ? (
+	<BlogPost {...post.data}>
+		<Content />
+		<PostSidebar slot="sidebar" headings={headings} outgoing={outgoing} incoming={incoming} />
+	</BlogPost>
+) : (
+	<BlogPost {...post.data}>
+		<Content />
+	</BlogPost>
+)}

@@ -9,6 +9,7 @@ import Header from '../components/Header.astro';
 type Props = CollectionEntry<'blog'>['data'];
 
 const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const hasSidebar = Astro.slots.has('sidebar');
 ---
 
 <html lang="en">
@@ -19,6 +20,18 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				width: calc(100% - 2em);
 				max-width: 100%;
 				margin: 0;
+			}
+			@media (min-width: 1100px) {
+				main.with-sidebar {
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) 280px;
+					align-items: start;
+					width: 100%;
+					padding: 0;
+				}
+				.with-sidebar article {
+					padding: 3em 1em;
+				}
 			}
 			.hero-image {
 				width: 100%;
@@ -57,7 +70,7 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 
 	<body>
 		<Header />
-		<main>
+		<main class:list={{ 'with-sidebar': hasSidebar }}>
 			<article>
 				<div class="hero-image">
 					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
@@ -78,6 +91,7 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 					<slot />
 				</div>
 			</article>
+			<slot name="sidebar" />
 		</main>
 		<Footer />
 	</body>

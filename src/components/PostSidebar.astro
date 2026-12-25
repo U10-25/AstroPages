@@ -1,0 +1,173 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	headings: MarkdownHeading[];
+	outgoing: CollectionEntry<'blog'>[];
+	incoming: CollectionEntry<'blog'>[];
+}
+
+const { headings, outgoing, incoming } = Astro.props;
+const minDepth = Math.min(...headings.map(({ depth }) => depth));
+const linkGroups = [
+	{ title: 'Links in this post', posts: outgoing },
+	{ title: 'Linked from', posts: incoming },
+].filter(({ posts }) => posts.length > 0);
+---
+
+<button class="sidebar-toggle" type="button" popovertarget="post-sidebar">Sidebar</button>
+<aside id="post-sidebar" popover aria-label="Post sidebar">
+	<button class="sidebar-close" type="button" popovertarget="post-sidebar" popovertargetaction="hide">
+		Close
+	</button>
+	{headings.length > 0 && (
+		<nav aria-label="On this page">
+			<p class="group-title">On this page</p>
+			<ul>
+				{headings.map(({ depth, slug, text }) => (
+					<li style={`--level: ${depth - minDepth}`}>
+						<a href={`#${slug}`}>{text}</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)}
+	{linkGroups.map(({ title, posts }) => (
+		<nav aria-label={title}>
+			<p class="group-title">{title}</p>
+			<ul>
+				{posts.map((post) => (
+					<li>
+						<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	))}
+</aside>
+
+<script>
+	const sidebar = document.getElementById('post-sidebar');
+
+	// Jumping to a heading does not leave the page, so close the drawer explicitly.
+	sidebar?.addEventListener('click', (event) => {
+		if (event.target instanceof Element && event.target.closest('a')) sidebar.hidePopover();
+	});
+	// An open drawer would stay detached from the layout when the screen gets wide.
+	window.matchMedia('(min-width: 1100px)').addEventListener('change', (event) => {
+		if (event.matches) sidebar?.hidePopover();
+	});
+</script>
+
+<style>
+	/* Wide screens: a column on the right. Overrides the browser's popover defaults. */
+	aside {
+		display: block;
+		position: sticky;
+		inset: 0 auto auto auto;
+		box-sizing: border-box;
+		width: auto;
+		height: auto;
+		max-height: 100vh;
+		margin: 0;
+		padding: 1.5em 1em;
+		overflow-y: auto;
+		border: none;
+		border-left: 1px solid rgb(var(--gray-light));
+		background: none;
+		color: rgb(var(--gray-dark));
+		font-size: 0.8em;
+		line-height: 1.4;
+	}
+	nav + nav {
+		margin-top: 2em;
+	}
+	.group-title {
+		margin: 0 0 0.5em 0;
+		padding: 0 0.75em;
+		color: rgb(var(--gray));
+		font-size: 0.8em;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li a {
+		display: block;
+		padding: 0.4em 0.75em;
+		padding-left: calc(0.75em + var(--level, 0) * 1em);
+		border-radius: 6px;
+		color: inherit;
+		text-decoration: none;
+	}
+	li a:hover {
+		background: rgb(var(--gray-light));
+		color: var(--accent);
+	}
+	button {
+		padding: 0.5em 1em;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 999px;
+		background: white;
+		color: rgb(var(--gray-dark));
+		font: inherit;
+		cursor: pointer;
+	}
+	.sidebar-toggle,
+	.sidebar-close {
+		display: none;
+	}
+
+	/* Narrow screens: a drawer that slides in from the right. */
+	@media not all and (min-width: 1100px) {
+		.sidebar-toggle {
+			display: block;
+			position: fixed;
+			right: 1em;
+			bottom: 1em;
+			z-index: 1;
+			font-size: 0.8em;
+			box-shadow: var(--box-shadow);
+		}
+		.sidebar-close {
+			display: block;
+			margin: 0 0 1.5em auto;
+		}
+		aside {
+			display: none;
+			position: fixed;
+			inset: 0 0 0 auto;
+			width: min(320px, 85vw);
+			height: 100dvh;
+			max-height: none;
+			background: white;
+			transform: translateX(100%);
+			transition:
+				transform 0.2s ease,
+				overlay 0.2s allow-discrete,
+				display 0.2s allow-discrete;
+		}
+		aside:popover-open {
+			display: block;
+			transform: none;
+		}
+		@starting-style {
+			aside:popover-open {
+				transform: translateX(100%);
+			}
+		}
+		aside::backdrop {
+			background: rgba(var(--black), 40%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		aside {
+			transition: none;
+		}
+	}
+</style>
