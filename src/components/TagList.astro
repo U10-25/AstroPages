@@ -1,0 +1,52 @@
+---
+import { getTagUrl } from '../utils/tags';
+
+interface Props {
+	tags: { name: string; count?: number }[];
+}
+
+const { tags } = Astro.props;
+---
+
+{tags.length > 0 && (
+	<ul aria-label="Tags">
+		{tags.map(({ name, count }) => (
+			<li>
+				<a href={getTagUrl(name)}>
+					{name}
+					{count !== undefined && <span class="count">{count}</span>}
+				</a>
+			</li>
+		))}
+	</ul>
+)}
+
+<style>
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5em;
+		margin: 0 0 2em 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.8em;
+		line-height: 1.4;
+	}
+	a {
+		display: block;
+		padding: 0.2em 0.8em;
+		border-radius: 999px;
+		background: rgb(var(--gray-light));
+		color: rgb(var(--gray-dark));
+		text-decoration: none;
+	}
+	a:hover {
+		background: var(--accent);
+		color: white;
+	}
+	.count {
+		margin-left: 0.25em;
+		opacity: 0.7;
+	}
+</style>

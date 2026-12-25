@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { getTagSlug } from './utils/tags';
 
 const blog = defineCollection({
 	// Load Markdown and MDX files in the `src/content/blog/` directory.
@@ -14,6 +15,14 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			tags: z
+				.array(
+					z
+						.string()
+						.trim()
+						.refine((tag) => getTagSlug(tag) !== '', 'Tags need at least one letter or number'),
+				)
+				.optional(),
 		}),
 });
 
